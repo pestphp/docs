@@ -83,8 +83,8 @@ In the preceding chapters of the Pest documentation, we have covered numerous CL
 - `--fail-on-notice`: Signal failure using shell exit code when a notice was triggered.
 - `--fail-on-skipped`: Treat skipped tests as failures.
 - `--fail-on-incomplete`: Signal failure using shell exit code when a test was marked incomplete.
-- `--cache-result`: Write test results to cache file.
-- `--do-not-cache-result`: Do not write test results to cache file
+- `--record-test-run-history`: Record test run history.
+- `--do-not-record-test-run-history`: Do not record test run history.
 - `--order-by <order>`: Run tests in order: default|defects|depends|duration|no-depends|random|reverse|size.
 - `--random-order-seed <N>`: Use the specified random seed when running tests in random order
 
