@@ -1200,6 +1200,90 @@ The `waitForKey` method opens the current page URL in the default web browser an
 $page->waitForKey(); // Useful for debugging
 ```
 
+<a name="custom-methods"></a>
+## Custom Methods
+
+Sometimes you may find yourself repeating the same steps across many browser tests. To keep your tests concise, you may extract these steps into a custom method using the `extend()` method. Typically, you should call this method from your `tests/Pest.php` file:
+
+```php
+pest()->browser()->extend('signIn', function (string $email, string $password = 'password') {
+    $this->navigate('/login')
+         ->fill('email', $email)
+         ->fill('password', $password)
+         ->click('Sign In');
+});
+```
+
+The `extend()` method accepts a name as its first argument, and a closure as its second. The closure will be executed when you call the custom method on a page, in the same way as Pest's built-in methods:
+
+```php
+it('may view the dashboard', function () {
+    User::factory()->create(['email' => 'nuno@laravel.com']);
+
+    $page = visit('/');
+
+    $page->signIn('nuno@laravel.com')
+         ->assertSee('Dashboard');
+});
+```
+
+Within the closure, `$this` refers to the current page, so you may use any of the page's [assertions](#available-assertions) and [interactions](#element-interactions). Pest will wait for elements and retry assertions within your custom method, exactly as it does in your tests.
+
+Custom methods are also a convenient way to give a name to the assertions your application repeats often. For example, you may define an assertion that checks for a toast notification:
+
+```php
+pest()->browser()->extend('assertToast', function (string $message) {
+    $this->assertSeeIn('@toast', $message);
+});
+
+$page = visit('/settings');
+
+$page->fill('name', 'Nuno')
+     ->click('Save')
+     ->assertToast('Settings saved.');
+```
+
+> **Note:** Pest never retries a custom method as a whole, as doing so would repeat any action, such as a click, that has already reached the page. Instead, each assertion within the custom method is retried on its own.
+
+<a name="custom-methods-return-values"></a>
+### Returning Values
+
+By default, a custom method that does not return a value will return the page, allowing you to continue chaining methods. However, if your closure returns a value, that value will be returned instead:
+
+```php
+pest()->browser()->extend('hrefOf', function (string $selector): ?string {
+    return $this->attribute($selector, 'href');
+});
+
+$href = visit('/')->hrefOf('#documentation');
+
+// "/docs"
+```
+
+A closure that returns `null` is treated as one that returns nothing, so Pest will return the page instead. If `null` is a meaningful result of your custom method, you should declare a return type that allows it, such as the `?string` type in the example above.
+
+<a name="custom-methods-application-state"></a>
+### Asserting Application State
+
+Since custom methods do not need to interact with the page, you may also use them to assert against your application's state, such as its database, at a precise point in a browser flow:
+
+```php
+pest()->browser()->extend('assertSubscribed', static function (string $email) {
+    expect(Subscriber::where('email', $email)->exists())->toBeTrue();
+});
+
+$page = visit('/newsletter');
+
+$page->fill('email', 'taylor@laravel.com')
+     ->click('Subscribe')
+     ->assertSee('Thanks for subscribing!')
+     ->assertSubscribed('taylor@laravel.com');
+```
+
+In this example, the closure does not use the page, so you are free to declare it `static`. However, Pest will not retry this expectation, since it is not a page assertion. For this reason, you should first assert that the page reflects the action, as the `assertSee()` call does above.
+
+> **Note:** Custom methods may not share a name with any of Pest's built-in methods, such as `click()` or `assertSee()`. Attempting to register such a method will throw an exception.
+
 ## Debugging Tests
 
 <a name="debug"></a>
