@@ -31,7 +31,7 @@ In addition to its beautiful test reporting, Pest also offers a range of other h
 - Native [profiling tools](/docs/optimizing-tests#profiling) to optimize slow-running tests
 - Out-of-the-box [Architectural Testing](/docs/arch-testing) to test application rules
 - [Coverage](/docs/test-coverage) report directly on the terminal to track code coverage
-- [Mutation Testing](#mutation-testing) to evaluate the quality of your test suite
+- [Mutation Testing](/docs/mutation-testing) to evaluate the quality of your test suite
 - [Team Management](/docs/team-management) to manage tasks / todos with your team
 - Dozens of [optional plugins](/docs/plugins), such as [Snapshot testing](https://github.com/spatie/pest-plugin-snapshots), to customize Pest to fit your needs
 
