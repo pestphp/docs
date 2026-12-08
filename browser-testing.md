@@ -1260,7 +1260,7 @@ $href = visit('/')->hrefOf('#documentation');
 // "/docs"
 ```
 
-A closure that returns `null` is treated as one that returns nothing, so Pest will return the page instead. If `null` is a meaningful result of your custom method, you should declare a return type that allows it, such as the `?string` type in the example above.
+If your closure has no return type, or declares a `void` return type, Pest will return the page in place of `null`, allowing you to continue chaining methods. A closure that declares a nullable return type, such as the `?string` type in the example above, will return `null` to the caller instead. So, if `null` is a meaningful result of your custom method, you should declare a nullable return type.
 
 <a name="custom-methods-application-state"></a>
 ### Asserting Application State
