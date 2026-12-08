@@ -374,7 +374,7 @@ $page->assertSee('Welcome to Some Subdomain');
 
 [debug](#debug)
 [screenshot](#screenshot)
-[screenshotElement](#screenshot-element)
+[screenshotElement](#screenshotElement)
 [tinker](#tinker)
 [headed](#headed)
 [trace](#trace)

@@ -397,7 +397,7 @@ arch('app')
     ->not->toHavePrivateMethodsBesides(['doPayment']);
 ```
 
-<a name="expect-toHavePrivateMethodsBesides"></a>
+<a name="expect-toHavePrivateMethods"></a>
 ### `toHavePrivateMethods()`
 
 The `toHavePrivateMethods()` method may be used to ensure that a certain class does not have any private methods:
