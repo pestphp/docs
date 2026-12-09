@@ -105,7 +105,7 @@ Custom expectations may be incorporated into your plugin's `Autoload.php` file. 
 If your plugin provides a custom Arch preset, you may define it within the `Autoload.php` file:
 
 ```php
-pest()->preset('ddd', function () {
+pest()->presets()->custom('ddd', function () {
     return [
         expect('Infrastructure')->toOnlyBeUsedIn('Application'),
         expect('Domain')->toOnlyBeUsedIn('Application'),
@@ -116,7 +116,7 @@ pest()->preset('ddd', function () {
 Optionally, you may access the application's PSR-4 namespaces via the first argument of your closure's callback:
 
 ```php
-pest()->preset('silex', function (array $userNamespaces) {
+pest()->presets()->custom('silex', function (array $userNamespaces) {
     dump($userNamespaces); // ['App\\']
 });
 ```

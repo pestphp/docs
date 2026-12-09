@@ -15,7 +15,7 @@ pest()->extend(TestCase::class)->beforeEach(function () {
 })->group('integration')->in('Feature');
 ```
 
-In addition, you may define global hooks that will run before or after your entire test suite, regardless of the folder or group:
+Define global hooks in `tests/Pest.php` to share them across matching test files. A global `beforeEach()` runs before each matching test:
 
 ```php
 pest()->beforeEach(function () {

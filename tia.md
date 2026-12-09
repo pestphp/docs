@@ -126,12 +126,15 @@ jobs:
         with: { php-version: '8.4', coverage: xdebug }
       - run: composer install --no-interaction --prefer-dist
 
-      - name: Run tests
-        run: ./vendor/bin/pest --parallel --tia --coverage --fresh
+      - name: Record the TIA dependency graph
+        run: ./vendor/bin/pest --parallel --tia --fresh
 
       - name: Resolve TIA baseline path
         id: baseline
-        run: echo "path=$(./vendor/bin/pest --baseline)" >> "$GITHUB_OUTPUT"
+        run: |
+          baseline_path="$(./vendor/bin/pest --baseline)"
+          test -s "$baseline_path/graph.json"
+          echo "path=$baseline_path" >> "$GITHUB_OUTPUT"
 
       - name: Upload TIA baseline
         uses: actions/upload-artifact@v4
@@ -142,7 +145,9 @@ jobs:
           retention-days: 30
 ```
 
-The `./vendor/bin/pest --baseline` command prints the absolute path to this project's TIA storage directory (typically `~/.pest/tia/<project-key>/`), which is exactly what `actions/upload-artifact` needs to bundle the recorded graph and coverage cache. Note that `include-hidden-files: true` is required because the baseline lives under a dot-prefixed directory.
+The `./vendor/bin/pest --baseline` command prints the absolute path to this project's TIA storage directory (typically `~/.pest/tia/<project-key>/`), which `actions/upload-artifact` uses to upload the dependency graph. Use `include-hidden-files: true` because the baseline lives under a dot-prefixed directory.
+
+If the baseline job also needs a coverage report, run `./vendor/bin/pest --parallel --tia --coverage` as a separate step after recording and validating the graph.
 
 After CI runs, every developer with `baselined()` enabled who runs `./vendor/bin/pest --tia` for the first time on the repo will download this baseline and start replaying immediately, paying no record cost.
 
