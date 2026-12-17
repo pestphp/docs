@@ -227,6 +227,34 @@ pest()->tia()->watch([
 
 Each glob maps to a test directory or an exact test file. Whenever a matching file changes, every test under that directory is invalidated. If a glob already exists in Pest's defaults, your target will be merged with the existing targets rather than replacing them.
 
+<a name="read-capture"></a>
+## Read Capture
+
+By default, the Tia Engine also links each test to the project files it reads as text, such as a JSON payload loaded with `file_get_contents()` or a CSV file opened with `fopen()`. When one of those files changes, Pest re-runs the tests that read it. To accomplish this, Pest registers a `file://` stream wrapper while each test records.
+
+Sometimes you may wish to keep certain files out of the graph. To accomplish this, you may pass project-relative globs to **`withoutReadCapture()`**:
+
+```php
+pest()->tia()->withoutReadCapture([
+    'lang/*.json',
+]);
+```
+
+Excluded files are no longer linked to the tests that read them, so you should cover them with a [custom watch pattern](#custom-watch-patterns) when a change to them should still re-run tests. To disable read capture entirely, you may call the method without arguments:
+
+```php
+pest()->tia()->withoutReadCapture();
+```
+
+While a test records, PHP treats each file the test opens as a user-space stream rather than a plain file. As a result, a single `fread()` call returns at most 8192 bytes, even when you request more, which is how `fread()` behaves on any stream that is not a plain file. If your code reads a file in large blocks, you should use `stream_get_contents()`, which keeps reading until it has the requested length or reaches the end of the file:
+
+```php
+$block = fread($handle, 1024 * 1024);               // at most 8192 bytes while recording
+$block = stream_get_contents($handle, 1024 * 1024); // up to 1 MB
+```
+
+The same limit applies to `SplFileObject::fread()`. Excluding a file with a glob does not lift it, because Pest still opens that file through the wrapper; only disabling read capture entirely restores plain-file reads.
+
 ---
 
 Now that you've learned how to use the Tia Engine to speed up your test suite, let's explore how to automatically modernize and refactor your test code with Rector: [Rector](/docs/rector)
