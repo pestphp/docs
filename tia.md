@@ -246,7 +246,7 @@ Excluded files are no longer linked to the tests that read them, so you should c
 pest()->tia()->withoutReadCapture();
 ```
 
-While a test records, PHP treats each file the test opens as a user-space stream rather than a plain file. As a result, a single `fread()` call returns at most 8192 bytes, even when you request more, which is how `fread()` behaves on any stream that is not a plain file. If your code reads a file in large blocks, you should use `stream_get_contents()`, which keeps reading until it has the requested length or reaches the end of the file:
+While a test records, PHP treats each file the test opens as a user-space stream rather than a plain file. As a result, a single `fread()` call returns at most 8192 bytes, even when you request more, which is how `fread()` behaves on any stream that a user-space wrapper serves. If your code reads a file in large blocks, you should use `stream_get_contents()`, which keeps reading until it has the requested length or reaches the end of the file:
 
 ```php
 $block = fread($handle, 1024 * 1024);               // at most 8192 bytes while recording
