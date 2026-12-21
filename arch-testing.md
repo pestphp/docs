@@ -86,6 +86,7 @@ Granular expectations allow you to define specific architectural rules for your 
 - [`toOnlyUse()`](#expect-toOnlyUse)
 - [`toOnlyBeUsedIn()`](#expect-toOnlyBeUsedIn)
 - [`toUse()`](#expect-toUse)
+- [`toUseFloat()`](#expect-toUseFloat)
 - [`toUseStrictEquality()`](#expect-toUseStrictEquality)
 - [`toUseTrait()`](#expect-toUseTrait)
 - [`toUseTraits()`](#expect-toUseTraits)
@@ -556,6 +557,19 @@ arch('globals')
     ->expect('App\Domain')
     ->not->toUse('Illuminate\Http');
 ```
+
+<a name="expect-toUseFloat"></a>
+### `toUseFloat()`
+
+Floating-point numbers are a common source of rounding bugs, especially in code that handles money. The `toUseFloat()` method is typically combined with the `not` modifier to ensure that all files within a given namespace stay free of floats:
+
+```php
+arch('money')
+    ->expect('App\Billing')
+    ->not->toUseFloat();
+```
+
+Pest considers a class to use floats when it declares a `float` type on a property, parameter, or return value, contains a float literal such as `0.23`, casts a value using `(float)` or `(double)`, or calls the `floatval()` or `doubleval()` functions. When the expectation fails, Pest will point you to the line of the first float it found.
 
 <a name="expect-toUseStrictEquality"></a>
 ### `toUseStrictEquality()`

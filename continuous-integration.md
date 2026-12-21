@@ -331,6 +331,47 @@ jobs:
           git push
 ```
 
+### Collecting Coverage Across Shards
+
+Sometimes you may wish to enforce a coverage threshold while sharding your tests. Since each shard only runs a portion of your test suite, Pest stores the coverage of each shard in the `vendor/pestphp/pest/.temp/coverage` directory, and merges everything with the `--shards-coverage` option.
+
+When each shard runs on a different machine, you should upload that directory as an artifact, and download it again in a final job that merges the coverage:
+
+```yml
+jobs:
+  tests:
+    strategy:
+      matrix:
+        shard: [1, 2, 3, 4, 5]
+
+    steps:
+      - name: Run tests
+        run: ./vendor/bin/pest --shard=${{ matrix.shard }}/5 --coverage
+
+      - name: Upload coverage
+        uses: actions/upload-artifact@v4
+        with:
+          name: coverage-${{ matrix.shard }}
+          path: vendor/pestphp/pest/.temp/coverage
+          include-hidden-files: true
+
+  coverage:
+    needs: tests
+
+    steps:
+      - name: Download coverage
+        uses: actions/download-artifact@v4
+        with:
+          pattern: coverage-*
+          path: vendor/pestphp/pest/.temp/coverage
+          merge-multiple: true
+
+      - name: Merge coverage
+        run: ./vendor/bin/pest --shards-coverage --min=90
+```
+
+In this example, each shard stores its coverage, and the `coverage` job fails when the merged total is below 90%. Of course, the `coverage` job should check out your code and install your dependencies, as the `tests` job does. For more details, see [Test Coverage - Sharded Coverage](/docs/test-coverage#sharded-coverage).
+
 ---
 
 With Continuous Integration in place, your project is set up to keep its codebase stable on every commit. Next, let's take a deeper dive into Pest's concepts by exploring its test configuration capabilities: [Configuring Pest →](/docs/configuring-tests)

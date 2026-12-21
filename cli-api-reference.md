@@ -127,6 +127,8 @@ In the preceding chapters of the Pest documentation, we have covered numerous CL
 - `--coverage --min=<value>`: Set the minimum required coverage percentage, and fail if not met.
 - `--coverage --exactly=<value>`: Set the exact required coverage percentage, and fail if not met.
 - `--coverage --only-covered`: Hide files with 0% coverage from the code coverage report.
+- `--shards-coverage`: Merge the coverage files of every shard and generate a combined coverage report.
+- `--shards-coverage --clean`: Delete the shard coverage files after generating the combined coverage report.
 - `--coverage-clover <file>`: Write code coverage report in Clover XML format to file.
 - `--coverage-cobertura <file>`: Write code coverage report in Cobertura XML format to file.
 - `--coverage-crap4j <file>`: Write code coverage report in Crap4J XML format to file.

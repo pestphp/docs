@@ -65,6 +65,40 @@ This option may be combined with `--min` or `--exactly` for threshold enforcemen
 ./vendor/bin/pest --coverage --only-covered --min=90
 ```
 
+<a name="sharded-coverage"></a>
+## Sharded Coverage
+
+When you [shard your tests](/docs/continuous-integration#sharding-your-tests) across multiple CI jobs, each shard only runs a portion of your test suite, so the coverage of a single shard says very little about your project. Thankfully, Pest may store the coverage of each shard and merge everything into one report afterwards.
+
+To get started, run each shard using the `--coverage` option:
+
+```bash
+./vendor/bin/pest --shard=1/2 --coverage
+./vendor/bin/pest --shard=2/2 --coverage
+```
+
+Instead of displaying a coverage report, each shard will store its coverage data in the `vendor/pestphp/pest/.temp/coverage` directory. Once every shard has finished, you may use the `--shards-coverage` option to merge the stored data and display the combined report:
+
+```bash
+./vendor/bin/pest --shards-coverage
+```
+
+The merged report supports the `--min`, `--exactly`, and `--only-covered` options, as well as the report formats listed in the [Different Formats](#different-formats) section:
+
+```bash
+./vendor/bin/pest --shards-coverage --min=90 --coverage-clover=clover.xml
+```
+
+By default, the stored coverage files are kept after the merge. However, you may use the `--clean` option to delete them once the combined report has been generated:
+
+```bash
+./vendor/bin/pest --shards-coverage --clean
+```
+
+> **Warning:** During a sharded run, Pest ignores the `--min` and `--exactly` thresholds, along with report formats such as `--coverage-clover` and `--coverage-html`. You should pass these options to the `--shards-coverage` command instead, as they are only meaningful for the merged total.
+
+If a shard is missing its coverage file, Pest will refuse to merge and report which shard is missing, so that you never enforce a threshold against a partial total.
+
 ## Ignoring Code
 
 Sometimes there are certain sections of your application that cannot be tested and should be excluded from code coverage analysis. To accomplish this, you may use `@codeCoverageIgnoreStart` and `@codeCoverageIgnoreEnd` comments in your source code:

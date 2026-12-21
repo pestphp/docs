@@ -59,6 +59,7 @@ With the Pest expectation API, you have access to an extensive collection of ind
 - [`toHaveProperties()`](#expect-toHaveProperties)
 - [`toMatchArray()`](#expect-toMatchArray)
 - [`toMatchObject()`](#expect-toMatchObject)
+- [`toMatchXmlSchema()`](#expect-toMatchXmlSchema)
 - [`toEqual()`](#expect-toEqual)
 - [`toEqualCanonicalizing()`](#expect-toEqualCanonicalizing)
 - [`toEqualWithDelta()`](#expect-toEqualWithDelta)
@@ -358,6 +359,26 @@ expect($user)->toMatchObject([
     'name' => 'Nuno'
 ]);
 ```
+
+<a name="expect-toMatchXmlSchema"></a>
+### `toMatchXmlSchema($schema)`
+
+This expectation ensures that the `$value` XML is valid against the XSD file at the given `$schema` path. The `$value` may be an XML string or a `DOMDocument` instance:
+
+```php
+$xml = <<<'XML'
+    <invoice>
+        <number>INV-2026-001</number>
+        <total>149.90</total>
+    </invoice>
+    XML;
+
+expect($xml)->toMatchXmlSchema(__DIR__.'/schemas/invoice.xsd');
+```
+
+If the XML does not match the schema, the failure will list each violation together with its line number.
+
+> **Note:** Pest never loads a schema from the network. If your schema imports a remote schema, you should place a copy of that file, using the same file name, in the same directory as your schema.
 
 <a name="expect-toEqual"></a>
 ### `toEqual($expected)`
