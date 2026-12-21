@@ -238,6 +238,30 @@ expect(GreetingAgent::class)
     ->toSatisfy('The response is a warm, friendly greeting that addresses the user by name.');
 ```
 
+#### Showing the Judge Tool Results
+
+By default, the judge only sees the prompt and the response. When an agent answers with data from a tool, the judge has no way to tell a real fact from an invented one. To give it that data, you may call `withToolResults()` before `toSatisfy()`:
+
+```php
+expect(ExpenseAgent::class)
+    ->prompt('What am I still owed?')
+    ->withToolResults()
+    ->toSatisfy('Every amount matches the tool results.');
+```
+
+The judge then receives the name, arguments, and result of each tool call, including whether the call failed or was denied. Other scorers, such as `toBeRelevant()` and `toBeSafe()`, are not affected. When combined with `repeat()`, each sample is judged with its own tool results. The results are never shortened, so keep in mind that large ones count toward the judge model's context limit.
+
+If you pass a closure to `expect()`, it must return the Laravel AI response itself rather than its text, as the tool results are read from the response:
+
+```php
+use Laravel\Ai\Responses\AgentResponse;
+
+expect(fn (string $input): AgentResponse => (new ExpenseAgent)->prompt($input))
+    ->prompt('What am I still owed?')
+    ->withToolResults()
+    ->toSatisfy('Every amount matches the tool results.');
+```
+
 ### `toHaveToolCalls()`
 
 Asserts that the agent invoked the expected tools. Provide an array keyed by tool name, with the arguments you expect for each call. This check is deterministic — it parses the tool calls from the output and needs no driver:
