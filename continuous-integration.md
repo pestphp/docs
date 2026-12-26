@@ -7,6 +7,8 @@ description: Since `pestphp/pest` is included in your Composer development depen
 
 Up until now, we have only discussed running tests from the command line on your local machine. However, you may also run your tests from a CI platform of your choice. Since `pestphp/pest` is included in your Composer development dependencies, you may execute the `./vendor/bin/pest --ci` command within your CI platform's deployment pipeline.
 
+You may also use the `--ci` option locally to see which tests will run on CI. Pest will ignore `only()` and apply [environment-based skips](/docs/skipping-tests). For example, `skipOnCi()` will skip a test in this mode, while `skipLocally()` will not.
+
 ## Example With GitHub Actions
 
 If your application uses [GitHub Actions](https://github.com/features/actions) as its CI platform, the following guidelines will help you configure Pest so that your application is automatically tested whenever someone pushes a commit to your GitHub repository.
