@@ -28,7 +28,7 @@ In the preceding chapters of the Pest documentation, we have covered numerous CL
 ## Selection
 
 - `--bail`: Stop execution upon first not-passed test.
-- `--ci`: Ignore focused tests using `->only()` and run the entire test suite.
+- `--ci`: Ignore `only()` and apply [environment-based skips](/docs/skipping-tests) as if you were running your tests on CI.
 - `--todos`: Output to standard output the list of todos.
 - `--notes`: Output to standard output tests with notes.
 - `--issue`: Output to standard output tests with the given issue number.
